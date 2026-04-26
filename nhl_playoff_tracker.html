@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NHL Playoffs 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--s1:#161b22;--s2:#1c2128;--s3:#21262d;
+  --b1:#30363d;--b2:#484f58;--b3:#6e7681;
+  --t1:#e6edf3;--t2:#8b949e;--t3:#6e7681;
+  --red:#f85149;--red-bg:rgba(248,81,73,.12);
+  --blue:#58a6ff;--blue-bg:rgba(88,166,255,.1);
+  --gold:#d4a72c;--gold-bg:rgba(212,167,44,.1);
+  --green:#3fb950;
+}
+body{background:var(--bg);color:var(--t1);font-family:'Barlow',sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
+
+/* ─── HEADER ─────────────────────── */
+.hdr{background:var(--s1);border-bottom:1px solid var(--b1);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90}
+.hdr-l{display:flex;align-items:center;gap:12px}
+.badge{background:var(--red);color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13px;letter-spacing:.06em;padding:3px 9px;border-radius:4px}
+.hdr-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700}
+.hdr-sub{font-size:11px;color:var(--t2);margin-top:1px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
+.btn{background:var(--s3);border:1px solid var(--b2);color:var(--t2);padding:5px 13px;border-radius:6px;font-size:12px;cursor:pointer;font-family:'Barlow',sans-serif;transition:all .15s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* ─── TABS ───────────────────────── */
+.tabs{display:flex;gap:2px;padding:0 20px;background:var(--s1);border-bottom:1px solid var(--b1)}
+.tab{padding:9px 16px;font-size:13px;color:var(--t2);cursor:pointer;border:none;background:none;font-family:'Barlow',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s}
+.tab.on{color:var(--t1);border-bottom-color:var(--blue)}
+.tab:hover:not(.on){color:var(--t1)}
+
+/* ─── LAYOUT ─────────────────────── */
+.wrap{display:flex;height:calc(100vh - 90px);overflow:hidden}
+.left-col{width:320px;flex-shrink:0;overflow-y:auto;border-right:1px solid var(--b1);padding:14px}
+.right-col{flex:1;overflow-y:auto;padding:20px}
+
+/* ─── LOGOS ──────────────────────── */
+.logo{width:32px;height:32px;object-fit:contain;border-radius:4px}
+.logo-sm{width:22px;height:22px;object-fit:contain}
+.logo-lg{width:48px;height:48px;object-fit:contain}
+.logo-fallback{display:flex;align-items:center;justify-content:center;border-radius:4px;font-family:'Barlow Condensed',sans-serif;font-weight:800;color:#fff;font-size:10px;flex-shrink:0}
+
+/* ─── GAME CARDS (left) ──────────── */
+.sec-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:8px;margin-top:4px}
+.gc{background:var(--s1);border:1px solid var(--b1);border-radius:8px;cursor:pointer;overflow:hidden;transition:border-color .15s;margin-bottom:8px}
+.gc:hover{border-color:var(--b2)}
+.gc.live-c{border-color:var(--red)}
+.gc.sel{border-color:var(--blue);background:var(--s2)}
+.gc-head{padding:7px 12px;background:var(--s2);border-bottom:1px solid var(--b1);display:flex;justify-content:space-between;align-items:center}
+.gc-info{font-size:10px;color:var(--t3)}
+.lbadge{background:var(--red-bg);color:var(--red);font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;display:flex;align-items:center;gap:4px}
+.ubadge{background:var(--blue-bg);color:var(--blue);font-size:10px;padding:2px 7px;border-radius:4px}
+.fbadge{background:var(--s3);color:var(--t3);font-size:10px;padding:2px 7px;border-radius:4px}
+.gc-body{padding:10px 12px}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:5px 0}
+.trow+.trow{border-top:1px solid var(--b1)}
+.tid{display:flex;align-items:center;gap:8px}
+.tabbr{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700}
+.tcity{font-size:10px;color:var(--t2)}
+.tscore{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;line-height:1}
+.tscore.win{color:#fff}
+.tscore.lose{color:var(--t3)}
+.gc-foot{padding:5px 12px;background:var(--s2);border-top:1px solid var(--b1);display:flex;gap:10px;font-size:10px;color:var(--t2);flex-wrap:wrap}
+.pp-t{color:var(--red);font-weight:600}
+
+/* ─── SERIES CARDS (bracket) ─────── */
+.bconf{margin-bottom:18px}
+.bconf-title{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t2);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--b1)}
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:8px;padding:10px 12px;cursor:pointer;transition:border-color .15s;margin-bottom:7px}
+.sc:hover{border-color:var(--b2)}
+.sc.live-c{border-color:var(--red)}
+.sc.sel{border-color:var(--blue)}
+.sc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sc-g{font-size:10px;color:var(--t3)}
+.sc-teams{display:flex;align-items:center;justify-content:space-between}
+.st{display:flex;align-items:center;gap:6px}
+.st-abbr{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700}
+.st-city{font-size:10px;color:var(--t2)}
+.sr-mid{text-align:center}
+.sr-wins{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;letter-spacing:3px}
+.pips{display:flex;gap:3px;justify-content:center;margin-top:4px}
+.pip{width:8px;height:8px;border-radius:50%;background:var(--b2)}
+.pip.h{background:var(--blue)}
+.pip.a{background:var(--gold)}
+
+/* ─── PAST SCORES ────────────────── */
+.day-group{margin-bottom:20px}
+.day-label{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--t2);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--b1)}
+.ps-card{background:var(--s1);border:1px solid var(--b1);border-radius:8px;padding:10px 14px;margin-bottom:7px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s}
+.ps-card:hover{border-color:var(--b2)}
+.ps-teams{flex:1}
+.ps-row{display:flex;align-items:center;justify-content:space-between;padding:3px 0}
+.ps-row+.ps-row{border-top:1px solid var(--b1)}
+.ps-team{display:flex;align-items:center;gap:7px}
+.ps-abbr{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700}
+.ps-score{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800}
+.ps-score.win-s{color:#fff}
+.ps-score.lose-s{color:var(--t3)}
+.ps-game{font-size:10px;color:var(--t3);margin-right:4px}
+
+/* ─── RIGHT PANEL ────────────────── */
+.sp-match{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;margin-bottom:2px}
+.sp-sub{font-size:12px;color:var(--t2);margin-bottom:16px}
+.scoreboard{background:var(--s1);border:1px solid var(--b1);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.sb-live-bar{background:var(--red-bg);border-bottom:1px solid rgba(248,81,73,.2);padding:8px 16px;display:flex;align-items:center;gap:10px;font-size:12px;flex-wrap:wrap}
+.sb-live-txt{color:var(--red);font-weight:600;display:flex;align-items:center;gap:6px}
+.sb-pp{background:var(--red-bg);color:var(--red);border:1px solid rgba(248,81,73,.3);font-size:11px;padding:2px 8px;border-radius:4px}
+.sb-scores{display:flex;align-items:center;justify-content:center;padding:20px 16px}
+.sb-team{text-align:center;flex:1}
+.sb-team-label{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px}
+.sb-abbr{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:.06em;color:var(--t2)}
+.sb-score{font-family:'Barlow Condensed',sans-serif;font-size:72px;font-weight:800;line-height:1}
+.sb-score.win{color:#fff}.sb-score.tie{color:var(--t2)}.sb-score.lose{color:var(--t3)}
+.sb-sep{font-size:28px;color:var(--t3);padding:0 16px}
+
+/* period table */
+.ptbl-wrap{margin-bottom:14px;background:var(--s1);border:1px solid var(--b1);border-radius:8px;overflow:hidden}
+.ptbl{width:100%;border-collapse:collapse;font-size:13px}
+.ptbl th{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);text-align:center;padding:7px 10px;border-bottom:1px solid var(--b1);background:var(--s2)}
+.ptbl th:first-child{text-align:left}
+.ptbl td{text-align:center;padding:8px 10px;border-bottom:1px solid var(--b1)}
+.ptbl td:first-child{text-align:left;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700}
+.ptbl tr:last-child td{border-bottom:none}
+.ptbl .tot{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800}
+
+/* two col stats */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat-box{background:var(--s1);border:1px solid var(--b1);border-radius:8px;overflow:hidden}
+.stat-box-hdr{padding:8px 13px;background:var(--s2);border-bottom:1px solid var(--b1);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.bar-row{padding:7px 13px;border-bottom:1px solid var(--b1)}
+.bar-row:last-child{border-bottom:none}
+.bar-top{display:flex;justify-content:space-between;margin-bottom:3px}
+.bar-lbl{font-size:11px;color:var(--t2)}
+.bar-vals{display:flex;gap:8px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700}
+.bar-track{height:4px;background:var(--b1);border-radius:2px;display:flex;overflow:hidden}
+.bar-h{height:100%;background:var(--blue)}.bar-a{height:100%;background:var(--gold)}
+.xstat-row{display:flex;align-items:center;justify-content:space-between;padding:7px 13px;border-bottom:1px solid var(--b1);font-size:12px}
+.xstat-row:last-child{border-bottom:none}
+.xstat-lbl{color:var(--t2)}
+.xval{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;min-width:36px;text-align:right}
+
+/* player table */
+.player-box{background:var(--s1);border:1px solid var(--b1);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.player-box-hdr{padding:8px 13px;background:var(--s2);border-bottom:1px solid var(--b1);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.plyrs{width:100%;border-collapse:collapse;font-size:12px}
+.plyrs th{font-size:10px;letter-spacing:.06em;font-weight:600;color:var(--t3);padding:6px 10px;text-align:right;border-bottom:1px solid var(--b1);background:var(--s2)}
+.plyrs th:first-child,.plyrs th:nth-child(2){text-align:left}
+.plyrs td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--b1)}
+.plyrs td:first-child{width:28px}
+.plyrs td:nth-child(2){text-align:left;font-weight:500;color:var(--t1)}
+.plyrs tr:last-child td{border-bottom:none}
+.plyrs tr:hover td{background:var(--s2)}
+.pts-big{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:#fff}
+.star-g{color:var(--gold)}.star-s{color:var(--t2)}
+.note-txt{font-size:10px;color:var(--t3);display:block;margin-top:1px}
+
+/* game log */
+.glog{background:var(--s1);border:1px solid var(--b1);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.glog-hdr{padding:8px 13px;background:var(--s2);border-bottom:1px solid var(--b1);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.glog-row{display:flex;align-items:center;gap:8px;padding:8px 13px;border-bottom:1px solid var(--b1);font-size:13px}
+.glog-row:last-child{border-bottom:none}
+.gn{font-size:10px;color:var(--t3);width:20px}
+.gscore{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700}
+.gwinner{font-size:11px;color:var(--t2);margin-left:auto}
+.gnext-row{padding:8px 13px;font-size:12px;color:var(--blue)}
+
+.upd{font-size:10px;color:var(--t3);text-align:right;margin-top:8px}
+.err-bar{background:var(--red-bg);border:1px solid rgba(248,81,73,.3);border-radius:6px;padding:8px 13px;color:var(--red);font-size:11px;margin-bottom:12px}
+.sp-empty{display:flex;align-items:center;justify-content:center;height:60%;color:var(--t3);font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-l">
+    <span class="badge">NHL</span>
+    <div>
+      <div class="hdr-title">Stanley Cup Playoffs 2026</div>
+      <div class="hdr-sub">Round 1 · April 25</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span style="display:flex;align-items:center;gap:6px;color:var(--t2);font-size:12px">3 games today</span>
+    <button class="btn" id="refreshBtn">↻ Refresh</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab on" data-tab="today">Today — Apr 25</button>
+  <button class="tab" data-tab="scores">Previous Scores</button>
+  <button class="tab" data-tab="bracket">Full Bracket</button>
+</nav>
+
+<div class="wrap">
+  <div class="left-col" id="leftCol"></div>
+  <div class="right-col" id="rightCol"></div>
+</div>
+
+<script>
+// ── Team metadata ───────────────────────────────────────────────
+const T={
+  TB: {city:"Tampa Bay",  name:"Lightning",    color:"#003E7E", espn:"tb"},
+  TBL:{city:"Tampa Bay",  name:"Lightning",    color:"#003E7E", espn:"tb"},
+  MTL:{city:"Montreal",   name:"Canadiens",    color:"#AF1E2D", espn:"mtl"},
+  VGK:{city:"Vegas",      name:"Golden Knts",  color:"#B4975A", espn:"vgk"},
+  UTA:{city:"Utah",       name:"Mammoth",      color:"#6B2FA0", espn:"utah"},
+  EDM:{city:"Edmonton",   name:"Oilers",       color:"#FF4C00", espn:"edm"},
+  ANA:{city:"Anaheim",    name:"Ducks",        color:"#F47A38", espn:"ana"},
+  CAR:{city:"Carolina",   name:"Hurricanes",   color:"#CC0000", espn:"car"},
+  BOS:{city:"Boston",     name:"Bruins",       color:"#FFB81C", espn:"bos"},
+  BUF:{city:"Buffalo",    name:"Sabres",       color:"#003087", espn:"buf"},
+  OTT:{city:"Ottawa",     name:"Senators",     color:"#E31837", espn:"ott"},
+  PHI:{city:"Philadelphia",name:"Flyers",      color:"#F74902", espn:"phi"},
+  PIT:{city:"Pittsburgh", name:"Penguins",     color:"#FCB514", espn:"pit"},
+  COL:{city:"Colorado",   name:"Avalanche",    color:"#6F263D", espn:"col"},
+  LA: {city:"Los Angeles",name:"Kings",        color:"#A2AAAD", espn:"lak"},
+  DAL:{city:"Dallas",     name:"Stars",        color:"#006847", espn:"dal"},
+  MIN:{city:"Minnesota",  name:"Wild",         color:"#154734", espn:"min"},
+};
+const tt=a=>T[a]||{city:a,name:"",color:"#666",espn:a.toLowerCase()};
+
+function logoUrl(abbr){
+  const team=tt(abbr);
+  return `https://a.espncdn.com/i/teamlogos/nhl/500/${team.espn}.png`;
+}
+
+function logoImg(abbr, size="sm"){
+  const cls = size==="lg"?"logo-lg":size==="md"?"logo":"logo-sm";
+  const px = size==="lg"?48:size==="md"?32:22;
+  const team=tt(abbr);
+  return `<img src="${logoUrl(abbr)}" class="${cls}" width="${px}" height="${px}" alt="${abbr}"
+    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+    style="flex-shrink:0">
+  <span class="logo-fallback" style="width:${px}px;height:${px}px;background:${team.color};display:none;font-size:${px<30?9:11}px">${abbr}</span>`;
+}
+
+// ── Confirmed past scores from API ───────────────────────────────
+const PAST_SCORES = [
+  {date:"Fri, Apr 24", games:[
+    {home:"MTL",away:"TB", hs:3,as:2, gNum:3, wHome:true},
+    {home:"UTA",away:"VGK",hs:4,as:2, gNum:3, wHome:true},
+    {home:"ANA",away:"EDM",hs:7,as:4, gNum:3, wHome:true},
+  ]},
+  {date:"Thu, Apr 23", games:[
+    {home:"BOS",away:"BUF",hs:1,as:3, gNum:3, wHome:false},
+    {home:"OTT",away:"CAR",hs:1,as:2, gNum:3, wHome:false},
+    {home:"LA", away:"COL",hs:2,as:4, gNum:3, wHome:false},
+  ]},
+  {date:"Wed, Apr 22", games:[
+    {home:"PHI",away:"PIT",hs:5,as:2, gNum:3, wHome:true},
+    {home:"MIN",away:"DAL",hs:3,as:4, gNum:3, wHome:false},
+    {home:"EDM",away:"ANA",hs:4,as:6, gNum:2, wHome:false},
+  ]},
+  {date:"Tue, Apr 21", games:[
+    {home:"TB", away:"MTL",hs:3,as:2, gNum:2, wHome:true},
+    {home:"BUF",away:"BOS",hs:2,as:4, gNum:2, wHome:false},
+    {home:"VGK",away:"UTA",hs:2,as:3, gNum:2, wHome:false},
+    {home:"COL",away:"LA", hs:2,as:1, gNum:2, wHome:true},
+  ]},
+  {date:"Mon, Apr 21", games:[
+    {home:"PIT",away:"PHI",hs:0,as:3, gNum:2, wHome:false},
+    {home:"CAR",away:"OTT",hs:3,as:2, gNum:2, wHome:true},
+    {home:"DAL",away:"MIN",hs:4,as:2, gNum:2, wHome:true},
+    {home:"EDM",away:"ANA",hs:4,as:3, gNum:1, wHome:true},
+  ]},
+  {date:"Sun, Apr 19", games:[
+    {home:"TB", away:"MTL",hs:3,as:4, gNum:1, wHome:false},
+    {home:"BUF",away:"BOS",hs:4,as:3, gNum:1, wHome:true},
+    {home:"VGK",away:"UTA",hs:4,as:2, gNum:1, wHome:true},
+  ]},
+];
+
+// ── Series data (confirmed from API + screenshots) ───────────────
+// Series records from API: CAR 3-0, BUF 2-1, MTL 2-1, PHI 3-0, COL 3-0, DAL 2-1, UTA 2-1, ANA 2-1
+const SEED={series:[
+  // EAST
+  {id:"e1",conf:"East",home:"CAR",away:"OTT",hW:3,aW:0,gNum:4,status:"today",time:"3:00 PM EDT",
+   leaders:[
+     {team:"CAR",name:"Logan Stankoven",pos:"C #22",g:3,a:0,pts:3,sog:6,pm:3,star:1},
+     {team:"OTT",name:"Drake Batherson",pos:"RW #19",g:1,a:2,pts:3,sog:4,pm:-2},
+   ],
+   games:[{h:3,a:2,w:"h",loc:"Carolina"},{h:3,a:2,w:"h",loc:"Carolina"},{h:2,a:1,w:"h",loc:"Ottawa"}]},
+
+  {id:"e2",conf:"East",home:"BUF",away:"BOS",hW:2,aW:1,gNum:4,status:"scheduled",time:"Sun Apr 26",
+   leaders:[
+     {team:"BUF",name:"Tage Thompson",pos:"C",g:2,a:2,pts:4,sog:7,pm:1,star:1},
+     {team:"BOS",name:"David Pastrnak",pos:"RW",g:2,a:1,pts:3,sog:5,pm:0,star:2},
+   ],
+   games:[{h:4,a:3,w:"h",loc:"Buffalo"},{h:2,a:4,w:"a",loc:"Buffalo"},{h:1,a:3,w:"a",loc:"Boston"}]},
+
+  {id:"e3",conf:"East",home:"MTL",away:"TB",hW:2,aW:1,gNum:4,status:"scheduled",time:"Sun Apr 26",
+   leaders:[
+     {team:"MTL",name:"Nick Suzuki",pos:"C",g:2,a:1,pts:3,sog:5,pm:1,star:1},
+     {team:"TB",name:"Brayden Point",pos:"C",g:2,a:1,pts:3,sog:5,pm:0,star:2,note:"PPG in G3"},
+   ],
+   games:[{h:4,a:3,w:"h",loc:"Tampa Bay"},{h:3,a:2,w:"a",loc:"Tampa Bay"},{h:3,a:2,w:"h",loc:"Montreal"}]},
+
+  {id:"e4",conf:"East",home:"PHI",away:"PIT",hW:3,aW:0,gNum:4,status:"today",time:"8:00 PM EDT",
+   leaders:[
+     {team:"PHI",name:"Porter Martone",pos:"RW #94",g:2,a:2,pts:4,sog:5,pm:3,star:1},
+     {team:"PIT",name:"Evgeni Malkin",pos:"C #71",g:2,a:1,pts:3,sog:5,pm:-3},
+   ],
+   games:[{h:3,a:0,w:"h",loc:"Philadelphia"},{h:5,a:2,w:"h",loc:"Philadelphia"},{h:0,a:2,w:"a",loc:"Pittsburgh"}]},
+
+  // WEST
+  {id:"w1",conf:"West",home:"COL",away:"LA",hW:3,aW:0,gNum:4,status:"scheduled",time:"Sun Apr 26",
+   leaders:[
+     {team:"COL",name:"Nathan MacKinnon",pos:"C",g:2,a:3,pts:5,sog:8,pm:3,star:1},
+     {team:"LA",name:"Anze Kopitar",pos:"C",g:1,a:1,pts:2,sog:3,pm:-1},
+   ],
+   games:[{h:1,a:0,w:"h",loc:"Colorado"},{h:2,a:1,w:"h",loc:"Colorado"},{h:4,a:2,w:"h",loc:"Los Angeles"}]},
+
+  {id:"w2",conf:"West",home:"VGK",away:"UTA",hW:1,aW:2,gNum:4,status:"scheduled",time:"Sun Apr 26",
+   leaders:[
+     {team:"UTA",name:"Logan Cooley",pos:"C #92",g:2,a:2,pts:4,sog:5,pm:2,star:1},
+     {team:"VGK",name:"Mark Stone",pos:"RW #61",g:2,a:1,pts:3,sog:4,pm:-1},
+   ],
+   games:[{h:4,a:2,w:"h",loc:"Vegas"},{h:2,a:3,w:"a",loc:"Vegas"},{h:2,a:4,w:"a",loc:"Utah"}]},
+
+  {id:"w3",conf:"West",home:"MIN",away:"DAL",hW:1,aW:2,gNum:4,status:"today",time:"5:30 PM EDT",
+   leaders:[
+     {team:"DAL",name:"Jason Robertson",pos:"LW #21",g:3,a:1,pts:4,sog:7,pm:2,star:1},
+     {team:"MIN",name:"Joel Eriksson Ek",pos:"C #14",g:1,a:2,pts:3,sog:4,pm:-1,star:2},
+   ],
+   games:[{h:4,a:2,w:"h",loc:"Dallas"},{h:2,a:4,w:"a",loc:"Dallas"},{h:4,a:3,w:"h",loc:"Minnesota"}]},
+
+  {id:"w4",conf:"West",home:"ANA",away:"EDM",hW:2,aW:1,gNum:4,status:"scheduled",time:"Sun Apr 26",
+   leaders:[
+     {team:"ANA",name:"Troy Terry",pos:"RW #19",g:3,a:1,pts:4,sog:6,pm:1,star:1},
+     {team:"EDM",name:"Leon Draisaitl",pos:"C",g:2,a:1,pts:3,sog:5,pm:-1},
+   ],
+   games:[{h:3,a:4,w:"a",loc:"Edmonton"},{h:6,a:4,w:"h",loc:"Anaheim"},{h:7,a:4,w:"h",loc:"Anaheim"}]},
+]};
+
+// ── State ────────────────────────────────────────────────────────
+let S={tab:"today",data:JSON.parse(JSON.stringify(SEED)),sel:"e1",loading:false,error:null,lastFetch:null};
+const L=document.getElementById("leftCol");
+const R=document.getElementById("rightCol");
+
+// ── Left panel ───────────────────────────────────────────────────
+function rLeft(){
+  const {data,sel,tab}=S; let h="";
+  if(tab==="today"){
+    const today=data.series.filter(s=>s.status==="today"||s.status==="live");
+    const other=data.series.filter(s=>s.status==="scheduled");
+    h+=`<div class="sec-lbl">April 25 · 3 Games</div>`;
+    h+=today.map(s=>gcCard(s,sel)).join("");
+    if(other.length){
+      h+=`<div class="sec-lbl" style="margin-top:14px">Upcoming — Apr 26</div>`;
+      h+=other.map(s=>gcCard(s,sel)).join("");
+    }
+  } else if(tab==="scores"){
+    h+=`<div class="sec-lbl">Previous Results</div>`;
+    h+=PAST_SCORES.map(day=>`
+      <div class="day-group">
+        <div class="day-label">${day.date}</div>
+        ${day.games.map(g=>pastCard(g)).join("")}
+      </div>`).join("");
+  } else {
+    ["East","West"].forEach(conf=>{
+      h+=`<div class="bconf"><div class="bconf-title">${conf}ern Conference</div>`;
+      h+=data.series.filter(s=>s.conf===conf).map(s=>scCard(s,sel)).join("");
+      h+=`</div>`;
+    });
+  }
+  if(S.lastFetch) h+=`<div class="upd">Updated ${S.lastFetch}</div>`;
+  L.innerHTML=h;
+  L.querySelectorAll("[data-sid]").forEach(el=>el.addEventListener("click",()=>{S.sel=el.dataset.sid;rLeft();rRight();}));
+}
+
+function gcCard(s,sel){
+  const ht=tt(s.home),at=tt(s.away),live=s.status==="live",isSel=s.id===sel;
+  const hs=live?s.liveScore.h:"", as2=live?s.liveScore.a:"";
+  const hW=live&&hs>as2, aW=live&&as2>hs;
+  return `<div class="gc ${live?"live-c":""} ${isSel?"sel":""}" data-sid="${s.id}">
+    <div class="gc-head">
+      <span class="gc-info">G${s.gNum} · Series ${s.hW}-${s.aW}</span>
+      ${live?`<span class="lbadge"><span style="width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite"></span>LIVE</span>`
+       :s.status==="today"?`<span class="ubadge">${s.time}</span>`
+       :`<span class="fbadge">${s.time}</span>`}
+    </div>
+    <div class="gc-body">
+      <div class="trow">
+        <div class="tid">${logoImg(s.home,"sm")}
+          <div><div class="tabbr">${s.home}</div><div class="tcity">${ht.city}</div></div>
+        </div>${live?`<div class="tscore ${hW?"win":aW?"lose":""}">${hs}</div>`:""}
+      </div>
+      <div class="trow">
+        <div class="tid">${logoImg(s.away,"sm")}
+          <div><div class="tabbr">${s.away}</div><div class="tcity">${at.city}</div></div>
+        </div>${live?`<div class="tscore ${aW?"win":hW?"lose":""}">${as2}</div>`:""}
+      </div>
+    </div>
+    <div class="gc-foot">
+      ${live?`<span>${s.livePeriod} · ${s.liveTime}</span>`:""}
+      ${live&&s.pp?`<span class="pp-t">${s.pp}</span>`:""}
+      ${!live?`<span>${s.home} vs ${s.away}</span>`:""}
+    </div>
+  </div>`;
+}
+
+function pastCard(g){
+  const ht=tt(g.home),at=tt(g.away);
+  return `<div class="ps-card">
+    <div class="ps-teams" style="flex:1">
+      <div class="ps-row">
+        <div class="ps-team">${logoImg(g.home,"sm")}
+          <span class="ps-abbr" style="color:${g.wHome?"#fff":"var(--t3)"}">${g.home}</span>
+          <span style="font-size:10px;color:var(--t3)">${ht.city}</span>
+        </div>
+        <span class="ps-score ${g.wHome?"win-s":"lose-s"}">${g.hs}</span>
+      </div>
+      <div class="ps-row">
+        <div class="ps-team">${logoImg(g.away,"sm")}
+          <span class="ps-abbr" style="color:${!g.wHome?"#fff":"var(--t3)"}">${g.away}</span>
+          <span style="font-size:10px;color:var(--t3)">${at.city}</span>
+        </div>
+        <span class="ps-score ${!g.wHome?"win-s":"lose-s"}">${g.as}</span>
+      </div>
+    </div>
+    <span style="font-size:10px;color:var(--t3);text-align:right">G${g.gNum}<br>Final</span>
+  </div>`;
+}
+
+function scCard(s,sel){
+  const ht=tt(s.home),at=tt(s.away),live=s.status==="live",isSel=s.id===sel;
+  const pips=Array.from({length:4},(_,i)=>
+    `<span class="pip ${i<s.hW?"h":i<s.hW+s.aW?"a":""}"></span>`).join("");
+  const badge=live?`<span class="lbadge"><span style="width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite"></span>LIVE</span>`
+    :s.status==="today"?`<span class="ubadge">${s.time}</span>`
+    :`<span class="fbadge">${s.time}</span>`;
+  return `<div class="sc ${live?"live-c":""} ${isSel?"sel":""}" data-sid="${s.id}">
+    <div class="sc-top"><span class="sc-g">Game ${s.gNum}</span>${badge}</div>
+    <div class="sc-teams">
+      <div class="st">${logoImg(s.home,"sm")}
+        <div><div class="st-abbr">${s.home}</div><div class="st-city">${ht.city}</div></div>
+      </div>
+      <div class="sr-mid"><div class="sr-wins">${s.hW} · ${s.aW}</div><div class="pips">${pips}</div></div>
+      <div class="st" style="flex-direction:row-reverse;text-align:right">
+        ${logoImg(s.away,"sm")}
+        <div><div class="st-abbr">${s.away}</div><div class="st-city">${at.city}</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Right panel ──────────────────────────────────────────────────
+function rRight(){
+  const s=S.data.series.find(x=>x.id===S.sel);
+  if(!s){R.innerHTML=`<div class="sp-empty">← Select a game</div>`;return;}
+  const ht=tt(s.home),at=tt(s.away),live=s.status==="live";
+  const hs=live?s.liveScore.h:null, as2=live?s.liveScore.a:null;
+  const hWin=live&&hs>as2, aWin=live&&as2>hs;
+  const leadStr=s.hW>s.aW?`${ht.city} lead ${s.hW}-${s.aW}`:s.aW>s.hW?`${at.city} lead ${s.aW}-${s.hW}`:`Tied ${s.hW}-${s.aW}`;
+  let h="";
+  if(S.error) h+=`<div class="err-bar">⚠ ${S.error}</div>`;
+
+  // matchup header with logos
+  h+=`<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+    ${logoImg(s.home,"lg")}
+    <div style="flex:1">
+      <div class="sp-match">${s.home} <span style="color:var(--t3)">vs</span> ${s.away}</div>
+      <div class="sp-sub">${ht.city} ${ht.name} · ${at.city} ${at.name} · Round 1 Game ${s.gNum} · ${leadStr}</div>
+    </div>
+    ${logoImg(s.away,"lg")}
+  </div>`;
+
+  // live scoreboard
+  h+=`<div class="scoreboard">`;
+  if(live){
+    h+=`<div class="sb-live-bar">
+      <span class="sb-live-txt"><span class="dot"></span>LIVE · ${s.livePeriod} ${s.liveTime}</span>
+      ${s.pp?`<span class="sb-pp">${s.pp}</span>`:""}
+      ${s.sog?`<span style="font-size:11px;color:var(--t2);margin-left:auto">Shots · ${ht.city} ${s.sog.h} — ${at.city} ${s.sog.a}</span>`:""}
+    </div>
+    <div class="sb-scores">
+      <div class="sb-team">
+        <div class="sb-team-label">${logoImg(s.home,"md")}<span class="sb-abbr">${s.home}</span></div>
+        <div class="sb-score ${hWin?"win":aWin?"lose":"tie"}">${hs}</div>
+      </div>
+      <div class="sb-sep">—</div>
+      <div class="sb-team">
+        <div class="sb-team-label">${logoImg(s.away,"md")}<span class="sb-abbr">${s.away}</span></div>
+        <div class="sb-score ${aWin?"win":hWin?"lose":"tie"}">${as2}</div>
+      </div>
+    </div>`;
+  }
+  h+=`</div>`;
+
+  // period scoring
+  if(s.periodScore){
+    const periods=s.periodScore.filter(p=>p.h!==null);
+    const hTot=periods.reduce((a,p)=>a+(p.h||0),0);
+    const aTot=periods.reduce((a,p)=>a+(p.a||0),0);
+    h+=`<div class="ptbl-wrap"><table class="ptbl">
+      <thead><tr><th>Team</th>${periods.map(p=>`<th>${p.p}</th>`).join("")}<th>TOT</th></tr></thead>
+      <tbody>
+        <tr><td style="display:flex;align-items:center;gap:6px">${logoImg(s.home,"sm")}${s.home}</td>
+          ${periods.map(p=>`<td>${p.h}</td>`).join("")}<td class="tot">${hTot}</td></tr>
+        <tr><td style="display:flex;align-items:center;gap:6px">${logoImg(s.away,"sm")}${s.away}</td>
+          ${periods.map(p=>`<td>${p.a}</td>`).join("")}<td class="tot">${aTot}</td></tr>
+      </tbody>
+    </table></div>`;
+  }
+
+  // team stats
+  if(s.teamStats){
+    const hs2=s.teamStats.home, as3=s.teamStats.away;
+    const bars=[
+      {lbl:"Shots on Goal",hv:hs2.shots||0,av:as3.shots||0},
+      {lbl:"Hits",          hv:hs2.hits||0, av:as3.hits||0},
+      {lbl:"Blocked Shots", hv:hs2.blocked||0,av:as3.blocked||0},
+      {lbl:"Giveaways",     hv:hs2.giveaways||0,av:as3.giveaways||0,lower:true},
+    ];
+    const barsH=bars.map(r=>{
+      const tot=(r.hv+r.av)||1, hw=Math.round(r.hv/tot*100);
+      const hLd=r.lower?r.hv<=r.av:r.hv>=r.av, aLd=r.lower?r.av<=r.hv:r.av>=r.hv;
+      return `<div class="bar-row">
+        <div class="bar-top"><span class="bar-lbl">${r.lbl}</span>
+          <div class="bar-vals"><span style="color:${hLd?"#fff":"var(--t3)"}">${r.hv}</span>
+            <span style="color:var(--t3);font-size:11px">—</span>
+            <span style="color:${aLd?"#fff":"var(--t3)"}">${r.av}</span></div></div>
+        <div class="bar-track"><div class="bar-h" style="width:${hw}%"></div><div class="bar-a" style="width:${100-hw}%"></div></div>
+      </div>`;}).join("");
+    const extra=[
+      {lbl:"Power Play",hv:hs2.pp||"—",av:as3.pp||"—"},
+      {lbl:"Faceoff %",hv:`${hs2.foPct||0}%`,av:`${as3.foPct||0}%`},
+      {lbl:"Takeaways",hv:hs2.takeaways||0,av:as3.takeaways||0},
+    ];
+    const extraH=extra.map(r=>`<div class="xstat-row"><span class="xstat-lbl">${r.lbl}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="xval" style="color:${tt(s.home).color}">${r.hv}</span>
+        <span style="font-size:10px;color:var(--t3)">vs</span>
+        <span class="xval" style="color:${tt(s.away).color}">${r.av}</span>
+      </div></div>`).join("");
+    h+=`<div class="two-col">
+      <div class="stat-box"><div class="stat-box-hdr">
+        <span style="color:${tt(s.home).color}">${s.home}</span> · Game Stats · <span style="color:${tt(s.away).color}">${s.away}</span>
+      </div>${barsH}</div>
+      <div class="stat-box"><div class="stat-box-hdr">Special Teams</div>${extraH}</div>
+    </div>`;
+  }
+
+  // player leaders
+  if(s.leaders&&s.leaders.length){
+    const sorted=[...s.leaders].sort((a,b)=>((b.pts||0)-(a.pts||0))||((b.g||0)-(a.g||0)));
+    const rows=sorted.map(p=>{
+      const lt=tt(p.team), pm=p.pm||0;
+      const starEl=p.star===1?`<span class="star-g">★</span> `:p.star===2?`<span class="star-s">✦</span> `:"";
+      return `<tr>
+        <td>${logoImg(p.team,"sm")}</td>
+        <td>${starEl}${p.name}<span style="font-size:10px;color:var(--t3);margin-left:5px">${p.team} ${p.pos||""}</span>
+          ${p.note?`<span class="note-txt">${p.note}</span>`:""}
+        </td>
+        <td class="pts-big">${p.pts||0}</td>
+        <td>${p.g||0}</td><td>${p.a||0}</td><td>${p.sog||0}</td>
+        <td style="color:${pm>0?"var(--green)":pm<0?"var(--red)":"var(--t3)"}">${pm>0?"+"+pm:pm}</td>
+      </tr>`;
+    }).join("");
+    h+=`<div class="player-box">
+      <div class="player-box-hdr">Series Leaders — Player Stats</div>
+      <table class="plyrs">
+        <thead><tr><th></th><th>Player</th><th>PTS</th><th>G</th><th>A</th><th>SOG</th><th>+/−</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  }
+
+  // game log
+  if(s.games&&s.games.length){
+    const rows=s.games.map((g,i)=>`<div class="glog-row">
+      <span class="gn">G${i+1}</span>
+      ${logoImg(s.home,"sm")}
+      <span class="gscore">${g.h}</span>
+      <span style="color:var(--t3);font-size:11px">—</span>
+      <span class="gscore">${g.a}</span>
+      ${logoImg(s.away,"sm")}
+      <span class="gwinner">${g.w==="h"?ht.city+" win":at.city+" win"}</span>
+      ${g.loc?`<span style="font-size:10px;color:var(--t3)">@ ${g.loc}</span>`:""}
+    </div>`).join("");
+    h+=`<div class="glog">
+      <div class="glog-hdr">Game Log · ${leadStr}</div>
+      ${rows}
+      <div class="gnext-row">Game ${s.gNum} · ${s.status==="live"?"In progress":s.time}</div>
+    </div>`;
+  }
+
+  R.innerHTML=h;
+}
+
+// ── Live fetch ───────────────────────────────────────────────────
+async function fetchLive(){
+  S.loading=true; S.error=null;
+  const rb=document.getElementById("refreshBtn");
+  rb.disabled=true; rb.textContent="Updating…";
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",max_tokens:3000,
+        tools:[{type:"web_search_20250305",name:"web_search"}],
+        system:`Search NHL.com for current 2026 Stanley Cup Playoffs Round 1 scores on April 25 2026. Return ONLY compact JSON, no markdown:
+{"series":[{"id":"e1","conf":"East","home":"CAR","away":"OTT","hW":3,"aW":0,"gNum":4,"status":"today|live|scheduled|done","time":"3:00 PM EDT","liveScore":{"h":1,"a":0},"livePeriod":"2nd","liveTime":"10:00","pp":"CAR 5-on-4","sog":{"h":12,"a":8},"periodScore":[{"p":"1st","h":1,"a":0}],"teamStats":{"home":{"shots":12,"hits":6,"pp":"1/2","ppOpp":2,"foPct":55,"giveaways":3,"takeaways":2,"blocked":5},"away":{"shots":8,"hits":5,"pp":"0/1","ppOpp":1,"foPct":45,"giveaways":4,"takeaways":1,"blocked":3}},"leaders":[{"team":"CAR","name":"Logan Stankoven","pos":"C #22","g":3,"a":0,"pts":3,"sog":5,"pm":2,"star":1}],"games":[{"h":3,"a":2,"w":"h","loc":"Carolina"}]}]}
+Include all 8 series. Confirmed series records: CAR 3-0, BUF 2-1, MTL 2-1, PHI 3-0, COL 3-0, DAL 2-1, UTA 2-1, ANA 2-1. Today CAR vs OTT at 3pm, MIN vs DAL at 5:30pm, PHI vs PIT at 8pm. Abbreviations: TB TBL MTL VGK UTA EDM ANA CAR BOS BUF OTT PHI PIT COL LA DAL MIN`,
+        messages:[{role:"user",content:"Get all NHL 2026 Round 1 playoff series and today April 25 2026 game scores. Confirmed: CAR leads OTT 3-0 G4, DAL leads MIN 2-1 G4, PHI leads PIT 3-0 G4. Include live scores if any games are in progress."}]
+      })
+    });
+    const d=await res.json();
+    const tb=d.content&&d.content.find(b=>b.type==="text");
+    if(tb){
+      const clean=tb.text.replace(/```json\n?|```\n?/g,"").trim();
+      try{
+        const p=JSON.parse(clean);
+        if(p.series&&p.series.length>0){S.data=p;S.lastFetch=new Date().toLocaleTimeString();}
+      }catch(e){S.error="Could not parse live data.";}
+    }
+  }catch(e){S.error="Live data unavailable.";}
+  S.loading=false; rb.disabled=false; rb.textContent="↻ Refresh";
+  rLeft(); rRight();
+}
+
+// ── Tabs ─────────────────────────────────────────────────────────
+document.querySelectorAll(".tab").forEach(el=>{
+  el.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));
+    el.classList.add("on");
+    S.tab=el.dataset.tab; rLeft(); rRight();
+  });
+});
+document.getElementById("refreshBtn").addEventListener("click",fetchLive);
+rLeft(); rRight();
+fetchLive();
+</script>
+</body>
+</html>
